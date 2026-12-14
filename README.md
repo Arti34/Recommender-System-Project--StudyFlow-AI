@@ -7,7 +7,6 @@
 **Group:** EliteSquad
 
 **Recorded project demonstration, Youtube video link:** https://youtu.be/WgaMGrNItvw 
-**Demo location:** Local Windows application.
 
 **Group members**
 - Praneeth Kalangi
