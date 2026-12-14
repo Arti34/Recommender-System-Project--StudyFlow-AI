@@ -1,12 +1,9 @@
-# StudyFlow AI - Data Mining Project
+# StudyFlow AI
+### An Explainable Hybrid Recommender System for Personalized Learning
 
-### Learning Data Mining Through Real Experiments
 
-**Course:** CMPE 255 - Data Mining  
-**Semester:** Fall 2026  
-**Group:** EliteSquad
-
-**Recorded project demonstration, Youtube video link:** https://youtu.be/WgaMGrNItvw 
+**CMPE 256 - Recommender Systems**  
+**Team: EliteSquad**
 
 **Group members**
 - Praneeth Kalangi
@@ -14,241 +11,131 @@
 - Navya Illa
 - Arti Ramesh Nalawade
 
+## Project demonstration video
+
+**Watch the EliteSquad StudyFlow AI Recommender Systems demo on YouTube** : https://youtu.be/hKuYx_xYA8U
+
 ## 1. Project overview
 
-Imagine a student preparing for a Data Mining exam. The student understands definitions from lecture slides, but still wants to know what actually happens when we change the number of clusters, clean a dataset, or adjust an association-rule threshold.
+Imagine a student has an exam tomorrow, multiple lecture files, and only two hours left to study. The student needs to decide **what to study first**, not simply find more content.
 
-We built **StudyFlow AI** to bring learning tools and hands-on data experiments together. It is a local, desktop-oriented full-stack web application with a Dashboard, quizzes, study tracking, document-based learning support, and an **Interactive Algorithm Lab**. Our CMPE 255 work focuses on exploring data, preparing features, running Data Mining algorithms, comparing results, and explaining what the metrics mean.
+StudyFlow AI is a local, desktop-oriented learning application that brings together quiz results, learning progress, recommended resources, a study planner, and document-based assistance. Its main Recommender Systems feature ranks learning resources based on content relevance, available student-learning signals, and feedback. When sufficient same-catalog interaction history exists, collaborative filtering with SVD can contribute to hybrid recommendations.
 
-**Our main question:** How can we make Data Mining easier to learn by allowing students to run reproducible experiments and interpret real outputs?
+**Our goal:** Help students decide what to focus on and find relevant study material, while providing understandable reasons for recommendations. The exam-tomorrow scenario is an illustrative demo story, not an automatically detected exam deadline.
 
-This is a working local full-stack learning application. The lab's trained models are separate from the main student's progress and recommendations; they are not automatically used to make predictions about live StudyFlow accounts.
+### Project documents
 
-## 2. What we built
+- [Final report (Word)](docs/cmpe256/EliteSquad_StudyFlow_AI_CMPE256_Rubric_Aligned_Final_Report.docx)
+- [Final presentation deck](docs/cmpe256/EliteSquad_StudyFlow_Simplified_Slides_6_7.pptx)
+- [High-level architecture image](docs/cmpe256/StudyFlow_AI_CMPE256_Recommender_Architecture.png)
 
-| Part of StudyFlow | What it does in simple words |
+
+## 2. Main features
+
+| Feature | What the student can do |
 |---|---|
-| Dashboard | Shows the latest quiz, study time, topics practiced, suggested study time and next actions. |
-| My Subjects and Learning Journey | Organizes course topics and displays saved progress and quiz trends. |
-| Smart Quiz | Lets a student practice and check answers. |
-| Interactive Algorithm Lab | Runs Data Mining experiments with controls for datasets and model parameters. |
-| Algorithm Tutor | Explains the current algorithm and computed result in plain English; local fallback works without an online model. |
-| Study Planner | Organizes study tasks and time spent. |
-| Ask StudyFlow | Answers from authorized uploaded learning materials and provides citation and original-file access when available. |
+| Dashboard | View a subject-specific learning overview, recent progress, and suggested next actions. |
+| My Subjects | Manage subjects, syllabus topics, uploaded files, and assignments. |
+| Smart Quiz | Practice a topic, submit answers, and review results and source references. |
+| Learning Journey | Inspect topic accuracy, quiz trends, and areas that need more practice. |
+| Recommended Learning Resources | View ranked study material and give **Helpful**, **Save**, or **Not Helpful** feedback. |
+| Study Planner | Prioritize study tasks, set availability, and record partial or completed sessions. |
+| Ask StudyFlow | Ask questions about selected uploaded material, follow a **Citation**, and use **Open File** to access the original document. |
+| Algorithm Lab | Run separate, interactive academic experiments with configurable datasets and parameters. |
 
-For CMPE 255, the **Algorithm Lab and evaluation results are the technical focus**. Other screens provide the educational setting for the project.
+The Algorithm Lab is a **learning and experimentation environment**. Its models are not all deployed as predictors in the live student application.
 
-## 3. System architecture and design diagrams
+## 3. How the system works
 
-The browser sends requests to the Python API. The backend stores the student's account data in SQLite and sends separate, labeled datasets to the Algorithm Lab for experiments. The results come back as metrics, tables and charts.
+```mermaid
+flowchart TD
+    A[Student - React/Vite UI] --> B[FastAPI backend]
+    B <--> C[(SQLite - subjects, quizzes, tasks, feedback)]
+    B --> D[Learning profile and topic needs]
+    D --> E[Content-based ranking: TF-IDF and cosine]
+    C --> F[Collaborative SVD - only when enough valid interactions exist]
+    E --> G[Feedback-aware hybrid resource ranking]
+    F --> G
+    G --> A
+    B --> H[Study Planner - Next Best Action]
+    B --> I[Ask StudyFlow - source retrieval]
+    I --> J[Authorized document citations and original files]
+    B --> K[Algorithm Lab - separate experiments]
+```
 
-![StudyFlow AI architecture](docs/cmpe255/figures/architecture.png)
+**Core recommendation logic:** Content matching works for cold-start users. Where adequate interaction history is available, SVD can add collaborative information. The ranking can also use learning gaps and student feedback. The weights are design choices, not experimentally proven optimal values.
 
-- [Detailed data-flow diagram](docs/cmpe255/figures/data_flow.png) - shows where experiment data comes from and how the result reaches the screen.
-- [Sequence diagram](docs/cmpe255/figures/sequence_diagram.png) - shows the order of actions when a student runs an experiment.
-- [Conceptual class diagram](docs/cmpe255/figures/class_diagram.png) - describes the main application entities and their relationships.
-- [Full Data Mining project report](docs/cmpe255/EliteSquad_CMPE255_Data_Mining_Final_Project_Report.docx) - explains all four diagrams in detail.
+## 4. Algorithms and where they are used
 
-**Technology stack**
-- Frontend - React 19, Vite 7, JavaScript, CSS and SVG visualizations.
-- Backend - Python, FastAPI, Uvicorn and Pydantic.
-- Database - SQLite for local student accounts, tasks, quizzes and document information.
-- Data Science - pandas, NumPy, SciPy and scikit-learn.
-- Optional contextual explanation - local Ollama, with a deterministic offline fallback.
+| Algorithm or technique | Where used |
+|---|---|
+| TF-IDF and Cosine Similarity | Content matching, document retrieval, and recommended reading; also Algorithm Lab. |
+| Content-Based Filtering | Live resource recommendations and Algorithm Lab. |
+| Collaborative Filtering (SVD) | Conditional live resource ranking when enough same-catalog interactions exist; synthetic Algorithm Lab experiment. |
+| Hybrid Recommendation | Live resource ranking from available signals and a separate Algorithm Lab experiment. |
+| Next Best Action | Study Planner prioritization and Algorithm Lab scheduling experiment. |
+| EDA and Preprocessing | Interactive Algorithm Lab and academic notebooks. |
+| K-Means and DBSCAN | Clustering experiments in Algorithm Lab. |
+| PCA | Dimensionality reduction experiment in Algorithm Lab. |
+| Isolation Forest | Anomaly-detection experiment in Algorithm Lab. |
+| Random Forest and Logistic Regression | Classification experiments in Algorithm Lab, not live risk prediction. |
+| Apriori | Association-rule mining in Algorithm Lab; not the live recommendation pipeline. |
 
-The application runs on a standard CPU laptop. Paid APIs and a GPU are not required for the core demonstration.
+## 5. Technology stack
 
-## 4. Data sources and how we use them
+- **Frontend:** React, Vite, JavaScript, CSS.
+- **Backend:** Python, FastAPI, Uvicorn.
+- **Storage:** SQLite, including owner-scoped academic records and locally stored source files.
+- **Machine learning:** pandas, NumPy, SciPy, scikit-learn.
+- **Document processing:** PyMuPDF, python-pptx, python-docx.
+- **Optional local AI:** Ollama for contextual explanations; the application can use a deterministic explanation fallback without it.
 
-We do not mix the following datasets or pretend they represent the same students.
+The application is designed for local use without paid APIs or mandatory cloud services. Internet access is normally needed **on first install** to download dependencies.
 
-| Dataset | What it contains | Where it is used |
-|---|---|---|
-| Historical OULAD sample | 1,500 **course enrolments** sampled from `studentInfo.csv`, not necessarily 1,500 unique people | EDA, preprocessing, clustering, PCA, anomaly detection and supervised classification in the Interactive Lab |
-| Synthetic StudyFlow data | Fictional academic activities generated for reproducible examples | Apriori transactions and other academic demonstration experiments |
-| Current application database | Saved records belonging to a local StudyFlow account | Dashboard, quizzes, study tracking and learning journey |
-| Coursera metadata | Course titles, descriptions and skills; no student interaction histories | Separate content-search/recommendation examples, not OULAD classification |
+## 6. Requirements before installation
 
-The included historical sample is located at:
+For the Windows 11 setup used in our project:
 
-`academic/data/OULAD_studentInfo_1500_sample.csv`
+1. **Python 3.13** (with the Windows `py` launcher enabled). The launcher also tries other installed Python 3 versions if needed.
+2. **Node.js 22** and **npm**.
+3. **Chrome or Microsoft Edge** (or another modern browser).
+4. An internet connection for the first dependency installation.
+5. Free local ports **8000** (backend) and **5173** (frontend).
 
-The original OULAD data is larger and is **not** included in full. The sample intentionally excludes direct student identifiers and selected demographic fields. See [DATASET_GUIDE.md](DATASET_GUIDE.md) for provenance and limitations. We should review the dataset's redistribution conditions before publishing its sampled CSV in a public repository.
+Git is optional if you download the repository as a ZIP. No GPU or paid API key is required for the included default workflows.
 
-**For supervised classification**, our example target is whether the historical final result was **Fail/Withdrawn** (positive class) versus **Pass/Distinction**. The target is never used as an input feature. This label belongs to historical records; it is not a risk score for any current StudyFlow student.
+## 7. Setup and run - Windows (recommended)
 
-**For Apriori**, the baseline fictional dataset has **48 fictional students** producing **461 student-week activity baskets**. A student may contribute multiple weeks, so support is calculated using baskets, not unique students.
+**Step 1 - Get the project**
 
-## 5. Methodology - CRISP-DM
+Use **Code > Download ZIP** on GitHub, or clone the repository. Extract it and open the `StudyFlow_AI_Zero_Cost` project folder (the one containing `backend`, `frontend`, and `requirements.txt`).
 
-We organized the project around **CRISP-DM (Cross-Industry Standard Process for Data Mining)**. It is a six-step approach for moving from a real problem to a tested solution.
+**Step 2 - Start StudyFlow**
 
-| Phase | What we did | Evidence |
-|---|---|---|
-| 1. Business understanding | Defined the problem: students need practical ways to learn algorithms and interpret learning-data patterns. | Project overview and Introduction in the report |
-| 2. Data understanding | Examined OULAD fields, result classes, numeric distributions, and the fictional transaction data. | EDA tab, report Data section |
-| 3. Data preparation | Selected suitable input fields, converted numeric data, handled missing values, and standardized features where appropriate. | Preprocessing experiment and feature list |
-| 4. Modeling | Compared clustering algorithms and classifiers; explored PCA, anomaly detection, and Apriori. | Interactive Algorithm Lab and Python evidence runner |
-| 5. Evaluation | Checked silhouette, accuracy, precision, recall, F1, confusion matrices, parameter tuning and feature-removal experiments. | Report charts and saved JSON results |
-| 6. Deployment | Made experiments available through the local React/FastAPI application. | Startup scripts and live demonstration |
+Double-click:
+```bat
+run_windows.bat
+```
 
-CRISP-DM deployment is demonstrated through the local React and FastAPI application.
+The script creates a Python virtual environment if needed, installs missing Python/npm packages, backs up an existing database, checks that the ports are available, and starts two command windows:
 
-## 6. Algorithms, inputs, outputs and metrics
+- **StudyFlow AI Backend** - FastAPI on port 8000.
+- **StudyFlow AI Frontend** - Vite on port 5173.
 
-| Method | Input / user setting | Output | What we check |
-|---|---|---|---|
-| EDA | OULAD records and selected feature | Counts, distributions, missing values | Data quality and class balance |
-| Preprocessing | Numeric feature values, imputation and standardization options | Cleaned/scaled features | Missing counts and transformed values |
-| K-Means | Numeric data, number of groups `k` | Cluster assignments | Inertia and silhouette score |
-| DBSCAN | Numeric data, `eps` and `min_samples` | Dense groups and noise points | Number of clusters, noise, silhouette when defined |
-| PCA | Numeric data, `n_components` | Lower-dimensional representation | Explained variance |
-| Isolation Forest | Numeric data, contamination rate | Unusual records | Number of flagged records |
-| Random Forest | Historical academic features, number and depth of trees | Holdout class predictions | Accuracy, precision, recall, F1 and confusion matrix |
-| Logistic Regression | Historical academic features, regularization `C` | Holdout class predictions | Accuracy, precision, recall and F1 |
-| Apriori | Fictional student-week activity baskets, support/confidence/lift thresholds | Frequent patterns and association rules | Support, confidence, lift and number of rules |
+**Step 3 - Open the application**
 
-**Why we chose these parameters:**
+- Application: http://127.0.0.1:5173/
+- Backend health check: http://127.0.0.1:8000/api/health
 
-- **`k` in K-Means** - asks the model to create a specific number of groups; we compare different choices rather than assuming more groups are better.
-- **`eps` and `min_samples` in DBSCAN** - control how close points must be to form a dense group.
-- **`n_components` in PCA** - controls how much information is kept after reducing the feature count.
-- **`n_estimators` and `max_depth` in Random Forest** - influence model complexity and how many decision trees vote.
-- **`C` in Logistic Regression** - adjusts the strength of regularization, which helps control overfitting.
-- **Minimum support/confidence/lift in Apriori** - control how common and meaningful a rule must be to appear.
+The launcher normally opens the browser automatically. **Keep both server windows open** while using the application. To stop, close both windows or press `Ctrl+C` in each.
 
-For numeric classifiers, scaling and missing-value handling are fitted using the **training portion only** in our report's reproducible pipeline. The project does not use neural networks, so neural-network activation functions are not applicable. We did not claim to use data augmentation when no justified augmentation was performed. Logistic Regression internally optimizes logistic loss; K-Means minimizes within-cluster squared distances (inertia).
+**Step 4 - Sign in**
 
-## 7. Experiments and results
+On the sign-in screen, choose **Open StudyFlow demo** for a fictional account, or create/sign in to your own local account. Do not enter real credentials or private university records into a public demo.
 
-We used the bundled 1,500-enrolment historical OULAD sample and saved our extra report experiments in:
+### Alternative: run the backend and frontend manually on Windows
 
-- [CMPE255_Report_Experiment_Evidence.py](CMPE255_Report_Experiment_Evidence.py) - script to reproduce calculations.
-- [CMPE255_Report_Experiment_Evidence.json](CMPE255_Report_Experiment_Evidence.json) - the measured outputs from the December 5, 2026 run.
-- [Final project report](docs/cmpe255/EliteSquad_CMPE255_Data_Mining_Final_Project_Report.docx) - charts, interpretation and limitations.
-
-### 7.1 K-Means parameter comparison
-
-We changed `k` from 2 to 8 on the same sample. Silhouette is one way to check whether points are relatively close to their own group and apart from other groups. A higher score is not automatically proof that the groups are educationally meaningful.
-
-| Number of clusters `k` | Silhouette | Inertia |
-|---:|---:|---:|
-| 2 | 0.1895 | 13025.944 |
-| 3 | 0.2676 | 11060.552 |
-| 5 | 0.4420 | 7372.721 |
-| 8 | 0.5747 | 3425.606 |
-
-![K-Means silhouette comparison](docs/cmpe255/figures/kmeans_silhouette.png)
-
-The inertia plot also shows the expected tendency for within-group error to decrease as more groups are added:
-
-![K-Means inertia comparison](docs/cmpe255/figures/kmeans_inertia.png)
-
-
-**Screenshots from the interactive K-Means demonstration (historical OULAD sample):**
-
-![Real K-Means setup, K equals 3 and the OULAD sample](docs/cmpe255/screenshots/kmeans_setup.png)
-
-![Actual K-Means metrics and PCA projection](docs/cmpe255/screenshots/kmeans_metrics_and_plot.png)
-
-![K-Means dataset preview and tutor explanation](docs/cmpe255/screenshots/kmeans_tutor_and_preview.png)
-
-The screenshots show the live **K=3** run: **1,500 historical enrolments, silhouette 0.2676, inertia 11060.552**. The PCA scatter plot is a visualization of clustering, not proof of real-world learner types.
-
-### 7.2 Classification baseline and tuned models
-
-We made a **75% training / 25% holdout split**, stratified by the result label, with random seed 42. That gave **1,125 training enrolments** and **375 holdout enrolments**. We tuned Logistic Regression and Random Forest using **five-fold cross-validation on the training portion**, then checked the selected model on the holdout portion.
-
-| Model | Holdout accuracy | Holdout F1 |
-|---|---:|---:|
-| Majority-class baseline | 0.552 | **0.711** |
-| Logistic Regression after tuning | 0.539 | 0.626 |
-| Random Forest after tuning | 0.555 | 0.694 |
-
-![Classifier evaluation](docs/cmpe255/figures/classifier_comparison.png)
-
-**What we learned:** In this limited metadata sample, the simple majority-class baseline scored higher on F1 than either tuned classifier. A model with more moving parts is not always more useful. The positive class is common, and F1 alone is not sufficient to choose a real student-risk model. We need better features, validation and error analysis before making any real-world claims.
-
-
-**Screenshots from a different, interactive Random Forest run:**
-
-![Random Forest interactive settings 80 trees and depth 5](docs/cmpe255/screenshots/random_forest_setup.png)
-
-![Random Forest interactive holdout metrics and computed predictions](docs/cmpe255/screenshots/random_forest_metrics.png)
-
-![Random Forest dataset preview and contextual explanation](docs/cmpe255/screenshots/random_forest_tutor.png)
-
-**Do not confuse these values with the tuned report table above.** The shown interactive run uses **80 estimators, maximum depth 5**, and displays **0.523 holdout accuracy, 0.583 F1, 375 test records** on a synthetic academic-risk proxy. The report's tuned comparison is a **different experimental setting** and reports Random Forest F1 **0.694**.
-
-### 7.3 Ablation - removing features
-
-An **ablation study** asks: "What changes if we remove one part of our model?" We removed feature groups from a fixed Logistic Regression experiment and repeated evaluation on the same split.
-
-| Feature selection | Holdout F1 |
-|---|---:|
-| All 10 input features | 0.626 |
-| Remove `studied_credits` | 0.645 |
-| Remove previous attempts | 0.619 |
-| Remove module indicators | 0.701 |
-
-![Feature ablation comparison](docs/cmpe255/figures/ablation.png)
-
-The ablation results show that adding more metadata does not automatically make a model better. This is an **exploratory comparison**, not evidence that any feature causes student success or failure.
-
-### 7.4 Other experiment outputs
-
-From the same OULAD interactive experiment settings used in the report evidence:
-
-- PCA with two components retained **30.81%** of the represented variance.
-- DBSCAN with `eps = 0.7` and `min_samples = 4` identified **49 clusters** and **109 noise records** in this sample.
-- Isolation Forest with contamination 0.10 flagged **149 unusual enrolment records**.
-- Apriori is demonstrated on separate, fictional weekly activity baskets rather than on OULAD `studentInfo.csv`.
-
-**Evaluation limitation:** The sampled OULAD file does not retain student IDs. One original person could have multiple enrolments, so our enrolment-level random split cannot enforce person-level grouping. These reported scores are for an educational experiment and must not be interpreted as deployment-ready student predictions.
-
-
-**Separate fictional-data experiment:**
-
-![K-Means synthetic Model Experiments tab with 48 fictional students](docs/cmpe255/screenshots/synthetic_model_experiments.png)
-
-This screenshot is from the **Model Experiments** tab using **48 fictional students**, not the 1,500-enrolment historical OULAD experiment.
-
-## 8. Installation and setup
-
-### Requirements
-
-For the primary tested setup, use:
-
-- Windows 11 with Python **3.13** (or the compatible Python 3 version chosen by the launcher).
-- Node.js **22** and npm.
-- Chrome, Edge or another modern browser.
-- Internet access for the first installation of free Python and npm packages.
-- Free local ports **8000** for the API and **5173** for the web interface.
-
-The repository contains `backend/`, `frontend/`, `academic/`, `requirements.txt` and startup scripts. Run all commands below from the **repository root**, the folder containing those files.
-
-### Option A - Windows automatic startup (recommended)
-
-1. Open a Command Prompt and check Python, Node.js and npm versions.
-2. Download and extract the repository, or clone it using:
-
-   ```bat
-   git clone <YOUR_PUBLIC_GITHUB_REPOSITORY_URL>
-   cd <YOUR_REPOSITORY_FOLDER>
-   ```
-
-   Use your GitHub repository URL and folder name in these commands.
-
-3. Double-click **`run_windows.bat`** in the repository root.
-4. On the first run, the launcher creates `.venv`, installs Python dependencies and React/Vite packages, checks ports, backs up any existing local database, and starts both servers.
-5. Open **http://127.0.0.1:5173/** if the browser does not open automatically. Keep both Command Prompt server windows running.
-6. Check API health at **http://127.0.0.1:8000/api/health**. A successful response contains `"status": "ok"`.
-
-To stop the app, close the Backend and Frontend terminal windows or press `Ctrl+C` in each.
-
-### Option B - Manual Windows setup
-
-Open **Command Prompt 1** in the repository root:
+From the project root in **Command Prompt**, install and start the backend:
 
 ```bat
 py -3.13 -m venv .venv
@@ -256,7 +143,7 @@ py -3.13 -m venv .venv
 .venv\Scripts\python.exe -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
 ```
 
-Open **Command Prompt 2**, from the same repository root:
+In a **second** Command Prompt, from the same project root:
 
 ```bat
 cd frontend
@@ -264,212 +151,216 @@ npm install
 npm run dev
 ```
 
-Open **http://127.0.0.1:5173/**.
+Then visit http://127.0.0.1:5173/. The automatic launcher is preferred because it also performs backup and startup checks.
 
-### Option C - macOS or Linux
+### macOS/Linux
 
-From the repository root:
+A convenience script is included:
 
 ```bash
 bash run_mac_linux.sh
 ```
 
-This script starts both services and stops the API when the script exits. Windows is the primary project demonstration environment; browser and platform differences should be checked locally.
+It creates the local Python environment, installs dependencies, and launches both services. For macOS and Linux, use compatible Python and Node.js versions.
 
-## 9. User guide - how to explore StudyFlow
+## 8. User directions for a new student account
 
-1. **Sign in** - click **Open StudyFlow demo** for a fictional sample account. You can also create a separate local account. Do not upload real private information to a shared demo account.
-2. **Dashboard** - choose **Data Mining** and review the four top metrics: Latest Quiz, Study Time This Week, Topics Practiced and Suggested Study Time Today. Look at the attention and next-action sections below.
-3. **Learning Journey** - review saved topic practice and quiz performance. These are descriptive records from the selected account, not a trained prediction.
-4. **Algorithm Lab** - open **Interactive Lab**, choose **Data Mining**, and select a dataset and algorithm. Click the control(s), then run the experiment.
-5. **EDA** - select **OULAD - 1500 historical enrolments**. Run the analysis and read the distribution and missing-value output.
-6. **Preprocessing** - change the imputation or standardization option. Inspect the resulting features and missing-value counts.
-7. **K-Means** - keep OULAD selected, run `k = 2`, change to `k = 5`, and compare silhouette and inertia.
-8. **DBSCAN** - keep OULAD selected, try `eps = 0.7` and `min_samples = 4`, and examine clusters and noise points.
-9. **Apriori** - switch to **Synthetic Data**. Change minimum support (for example 0.075, then 0.30). This experiment requires transaction baskets, which the bundled OULAD sample does not contain.
-10. **Algorithm Tutor** - ask something like "What does confidence mean in Apriori?" Review the contextual explanation; treat any AI-generated text as unverified unless checked against course materials.
-11. **Smart Quiz or Study Planner** - return to the wider learning application to practice or plan the next study session.
+1. **My Subjects:** Add a subject, define or approve syllabus topics, and upload learning material. Review suggested topics before they count toward syllabus coverage.
+2. **Smart Quiz:** Choose a subject/topic, complete a quiz, submit it, and inspect grading and source references.
+3. **Learning Journey:** Review recorded quiz trends and topic accuracy. These are descriptive signals based on submitted work.
+4. **Recommendations:** Open ranked learning resources and use Helpful, Save, or Not Helpful to provide feedback.
+5. **Study Planner:** Review upcoming tasks, update daily availability, and log the time actually spent. Long tasks may be completed in partial sessions.
+6. **Ask StudyFlow:** Select the subject and relevant uploaded document(s), ask a specific question, inspect citations, and use Open File for the original uploaded source. If no relevant document exists, the assistant should not invent a source.
+7. **Algorithm Lab:** Select an algorithm and suitable dataset, adjust parameters, run it, and interpret the displayed metrics. Synthetic Lab results are not live student outcomes.
 
-**Important:** The Algorithm Lab returns model metrics based on the selected experiment dataset. It does not use a current student's private quiz records as the input to the OULAD classifier.
+For full instructions, see [`QUICK_START.md`](QUICK_START.md), [`ALGORITHM_GUIDE.md`](ALGORITHM_GUIDE.md).
 
+## 9. Datasets and evaluation
 
-### 9.1 Real screenshots - complete student journey
+- **Synthetic StudyFlow records:** Fictional learning events and resources for reproducible examples.
+- **OULAD sample:** A bounded historical academic-data sample used for separate Data Mining experiments, not joined to current students.
+- **Coursera metadata:** Course descriptions for content-only retrieval experiments; no collaborative student history is supplied with this catalog.
 
-The following screenshots were taken from the real local StudyFlow demonstration. The account is a **fictional demo workspace**. The purpose is to show working screens, not to claim that the app has improved grades or to confuse demo records with research data.
+In the bundled **synthetic** recommendation benchmark, the held-out **HitRate@5** results were: Popularity **44%**, Hybrid **40%**, Collaborative **32%**, and Content-based **28%**, evaluated on 25 fictional users. These values show how the methods behaved on this particular synthetic test, **not** how much students learned or what accuracy to expect in production. A more complex algorithm did not automatically outperform the simple popularity baseline.
 
-**My Subjects - syllabus topics, materials and assignments**
+Experiment details and data provenance are in [`DATASET_GUIDE.md`](DATASET_GUIDE.md) and `academic/results/synthetic/`.
 
-![My Subjects overview and coverage](docs/cmpe255/screenshots/my_subjects_overview.png)
+## 10. Tests and verification
 
-![My Subjects upload and assignment panels](docs/cmpe255/screenshots/my_subjects_materials.png)
+After installation on Windows, run:
 
-**Smart Quiz and Learning Journey - practice and saved progress**
-
-![Smart Quiz setup and saved results](docs/cmpe255/screenshots/smart_quiz.png)
-
-![Learning Journey progress and personalized study resource](docs/cmpe255/screenshots/learning_journey_overview.png)
-
-![Learning Journey roadmap and next step](docs/cmpe255/screenshots/learning_journey_roadmap.png)
-
-**Study Planner - work priorities, actual time and availability**
-
-![Study Planner study recommendations and timer](docs/cmpe255/screenshots/study_planner_today.png)
-
-![Study Planner calendar and study time analytics](docs/cmpe255/screenshots/study_planner_analytics.png)
-
-**Ask StudyFlow and the learning-focused Algorithm Lab**
-
-![Ask StudyFlow DBSCAN response grounded in Data Mining demo notes](docs/cmpe255/screenshots/ask_studyflow.png)
-
-![Algorithm Lab Learn and Practice algorithm list and concept check](docs/cmpe255/screenshots/algorithm_lab_learn_and_practice.png)
-
-![Second Learn and Practice view with algorithm topics and concept check](docs/cmpe255/screenshots/interactive_kmeans_tutor.png)
-
-**Screenshot quality note:** The uploaded file `AlgorithmLab2(1).PNG` is an exact duplicate of `AlgorithmLab_K_Means1.PNG`. We keep it in the screenshot folder as a source alias, but show it only once in the report and README.
-
-## 10. Running experiments again - training and inference
-
-The Interactive Lab calls `POST /api/lab/interactive/run` in FastAPI. When a student clicks **Run**, the backend processes the selected dataset and fits the requested experiment model where applicable. For classifiers, it produces predictions on a held-out portion of the **experiment** dataset and returns the resulting metrics. This is **local experiment training/inference**, not an automatically deployed persistent model serving live student accounts.
-
-### A. Reproduce the Data Mining report evidence
-
-The companion submission files include `CMPE255_Report_Experiment_Evidence.py` and `CMPE255_Report_Experiment_Evidence.json`. Place the Python script in the repository root, **beside the `backend/` folder**. From that directory, after Python dependencies are installed:
-
-**Windows**
-
-```bat
-.venv\Scripts\python.exe CMPE255_Report_Experiment_Evidence.py
+```text
+VERIFY_PROJECT.bat
 ```
 
-**macOS/Linux**
+The report is saved to:
 
-```bash
-.venv/bin/python CMPE255_Report_Experiment_Evidence.py
+```text
+verification_results/latest_verification.txt
 ```
 
-This reads the packaged OULAD sample, reruns the K-Means sweep, classification and feature-removal experiments, then performs five-fold model selection. It writes `CMPE255_Report_Experiment_Evidence.json` to the same folder. Results may vary slightly with dependency versions.
+Previously executed automated backend/security/regression tests for v1.5.1 reported **56 passing tests**. Additional offline frontend smoke tests passed. The team completed the Windows application walkthrough and used the project launcher for the demonstration.
 
-### B. Run the broader reproducible academic pipeline
+For details, see [`OPEN_FILE_TEST_REPORT_v1_5_1.md`](OPEN_FILE_TEST_REPORT_v1_5_1.md), [`KNOWN_LIMITATIONS.md`](KNOWN_LIMITATIONS.md), and [`TROUBLESHOOTING.md`](TROUBLESHOOTING.md).
 
-From the repository root:
+## 11. Troubleshooting
 
-```bat
-.venv\Scripts\python.exe academic/run_experiments.py --dataset synthetic
-```
-
-It writes metrics and CSV output files under `academic/results/synthetic/`. This research runner uses **fictional data**; do not relabel its results as historical OULAD performance.
-
-To run the **full-data** OULAD research pipeline, separately obtain the original OULAD CSV archive and place its files into `academic/data/OULAD/`. Then run:
-
-```bat
-.venv\Scripts\python.exe academic/run_experiments.py --dataset oulad --oulad-dir academic/data/OULAD --max-students 400 --days 56
-```
-
-This full-data path requires files such as `studentInfo.csv`, `studentVle.csv`, `vle.csv`, `studentAssessment.csv` and `assessments.csv`. It is a **different pipeline** from the bundled 1,500-enrolment `studentInfo` sample. See [academic/README.md](academic/README.md) for details.
-
-### C. Model deployment status
-
-- **Implemented:** Local browser UI, FastAPI experiment endpoint, Python model execution, metric responses and experiment plots.
-- **Implemented:** Reproducible local Python research scripts and test commands.
-
-We prefer to show an honest local demonstration with real metrics instead of claim production capabilities that have not been tested.
-
-## 11. Testing and troubleshooting
-
-### Backend regression tests
-
-From the repository root with the Python packages installed:
-
-**Windows Command Prompt**
-
-```bat
-set STUDYFLOW_DB=%TEMP%\studyflow_cmpe255_test.sqlite3
-.venv\Scripts\python.exe -m pytest tests -q --disable-warnings
-```
-
-**macOS/Linux**
-
-```bash
-STUDYFLOW_DB=/tmp/studyflow_cmpe255_test.sqlite3 PYTHONPATH=. .venv/bin/python -m pytest tests -q --disable-warnings
-```
-
-**Backend tests:** 56 tests passed. The team also completed the Windows application demonstration.
-
-**Windows verification helper:** Run `VERIFY_PROJECT.bat` to check backend tests, API health and frontend build, then read `verification_results/latest_verification.txt` for the actual outcome.
-
-**Frontend production build** (run after installing npm packages):
-
-```bat
-cd frontend
-npm run build
-```
-
-Do not report the production build as passed until it succeeds on your machine.
-
-### Common issues
-
-| Problem | What to try |
+| Problem | What to check |
 |---|---|
-| Frontend remains blank or cannot connect | Check that both backend and frontend terminals are still open. Try `/api/health` on port 8000. |
-| Port already in use | Stop another application using ports 8000 or 5173, then restart. |
-| Python dependency error | Run `.venv\Scripts\python.exe -m pip install -r requirements.txt` from the project root. |
-| Vite module missing | In `frontend/`, run `npm install`, then `npm run dev`. |
-| Algorithm Tutor has no internet/Ollama response | Use the built-in offline explanation mode; online and local-model options are optional. |
-| Apriori cannot run on OULAD sample | Choose **Synthetic Data**; the bundled `studentInfo` sample does not contain weekly activity baskets. |
-
-For more help, see [TROUBLESHOOTING.md](TROUBLESHOOTING.md) and [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md).
+| Backend fails | Confirm Python, available port 8000, and dependency installation. |
+| Frontend fails | Confirm Node.js/npm, available port 5173, and `frontend/node_modules`. |
+| Browser shows an older version | Close existing servers, restart, and refresh using `Ctrl+Shift+R`. |
+| Ask StudyFlow shows no citation | Verify the right subject and a relevant, processed uploaded document are selected. |
+| Open File fails | Ensure the original file still exists, you're logged in, and the short-lived source link has not expired; retry from the citation. |
+| No recommendations or planner capacity | Check subject selection, recorded learning activity, task status, and available time. |
+| Hybrid Lab unavailable for Coursera | The Coursera dataset has metadata only; use **Synthetic** for collaborative/hybrid experiments. |
+| Demo launch says database missing | A GitHub clone excludes the prepared SQLite file; use the full prepared demo bundle, or run normal StudyFlow instead. |
 
 ## 12. Project structure
 
 ```text
 StudyFlow_AI_Zero_Cost/
-|-- backend/                         # FastAPI, data access and Algorithm Lab execution
-|-- frontend/                        # React/Vite application
-|-- academic/
-|   |-- data/                        # OULAD sample and Coursera metadata
-|   |-- notebooks/                   # CMPE 255 and CMPE 256 experiments
-|   |-- results/                     # Experiment metrics and CSV outputs
-|   `-- run_experiments.py           # Reproducible academic pipeline
-|-- synthetic/                       # Fictional test and demonstration data
-|-- legacy_research/                 # Earlier research code and experiments
-|-- tests/                           # Backend and frontend smoke tests
-|-- docs/cmpe255/                    # Report, slides, diagrams and result figures
-|-- CMPE255_Report_Experiment_Evidence.py
-|-- CMPE255_Report_Experiment_Evidence.json
-|-- requirements.txt
-|-- run_windows.bat
-|-- run_mac_linux.sh
-|-- VERIFY_PROJECT.bat
-|-- DATA_MINING_DEMO.md
-`-- README.md
+├── backend/                 # FastAPI, storage, retrieval, ranking, planner, Lab
+├── frontend/                # React/Vite user interface
+├── tests/                   # Automated backend and frontend checks
+├── academic/                # Notebooks, sample datasets, experiment results
+├── synthetic/               # Fictional study datasets and examples
+├── legacy_research/         # Preserved earlier research experiments
+├── docs/                    # Architecture and design documents
+├── data/                    # Local application data (do not publish private data)
+├── requirements.txt
+├── run_windows.bat
+├── VERIFY_PROJECT.bat
+└── README.md
 ```
 
-## 13. Project deliverables
+## 13. Backend, client and source-citation workflow
 
-| Required item | Location or status |
-|---|---|
-| Public source code and runnable full-stack application | **This GitHub repository**, once pushed publicly and tested from a fresh clone |
-| README with setup, run and user directions | `README.md` |
-| Project report with abstract, related work, data, methods, experiments and conclusion | [CMPE 255 report](docs/cmpe255/EliteSquad_CMPE255_Data_Mining_Final_Project_Report.docx) |
-| Presentation slides | [CMPE 255 PowerPoint](docs/cmpe255/EliteSquad_CMPE255_Data_Mining_Presentation_FIXED.pptx) |
-| Architecture, data-flow, sequence and class diagrams | `docs/cmpe255/figures/` |
-| CRISP-DM artifacts | README Section 5, report Section 4 and experiment evidence files |
-| Reproducible training, inference and evaluation evidence | Report evidence script/JSON and `academic/run_experiments.py` |
-| 5-15 minute recorded demo video | **Project video:** [Watch on YouTube](https://youtu.be/WgaMGrNItvw) |
-| Public GitHub URL accessible without sign-in | Add your public repository URL |
-| Genuine application screenshots | **Complete:** actual screenshots from the local app added under `docs/cmpe255/screenshots/` |
+**Server-side design:** FastAPI provides routes for accounts, subjects, tasks, quizzes, recommendations and tutor queries. SQLite holds local owner-scoped records. The recommender logic is separated into service functions, and authorized document retrieval returns source-backed passages. Ownership restrictions help avoid exposing one student's material to another user.
 
-**Project presentation video:** [Watch on YouTube](https://youtu.be/WgaMGrNItvw)
+**Client-side design:** The React/Vite desktop interface displays the study overview, subject switcher, progress, recommended cards, feedback controls, planner and Algorithm Lab. A recommendation is visible and understandable, rather than being a numerical model output with no explanation.
 
-## 14. References and further reading
+**Ask StudyFlow / Open File:** When a selected source is relevant, the tutor can show citations. The user can follow the citation or open the **original source file** using a short-lived authorized link. The original file must still exist and be accessible to the signed-in user. If the material is missing or irrelevant, the tutor must avoid fabricating a citation. This source-retrieval workflow supports learning; it is distinct from the resource-ranking benchmark.
 
-- **OULAD:** Open University Learning Analytics Dataset. See the dataset information in `academic/data/OULAD_SAMPLE_ATTRIBUTION.md` and [DATASET_GUIDE.md](DATASET_GUIDE.md).
-- **CRISP-DM:** The methodology used to organize data understanding, preparation, modeling, evaluation and deployment. See our report for the detailed mapping.
-- **scikit-learn:** Used for K-Means, DBSCAN, PCA, Isolation Forest, Random Forest, Logistic Regression and evaluation metrics.
-- **Project documentation:** [ACADEMIC_CONCEPT_MAPPING.md](ACADEMIC_CONCEPT_MAPPING.md), [ALGORITHM_GUIDE.md](ALGORITHM_GUIDE.md), [DATA_MINING_DEMO.md](DATA_MINING_DEMO.md), [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md).
+## 14. Model deployment and performance claims
 
----
+The packaged default is a **local deployment**, not a public production service:
 
-**EliteSquad | CMPE 255 - Data Mining | Fall 2026**  
-Our main learning: **Data Mining is not only about running an algorithm. We need to understand the input data, test different approaches, compare results and explain what the results actually mean.**
+1. The backend loads local account/resource metadata, quiz results and feedback from SQLite.
+2. When a student requests recommendations, the service constructs available features and computes a ranking.
+3. The service uses content-based matching for cold start; sufficient same-catalog interactions allow a collaborative contribution.
+4. The React client shows the ranked resources and captures feedback for later requests.
+5. The independent academic experiment runner can regenerate **synthetic offline evaluation**, but it does not publish a new production model automatically.
 
+
+## 15. Project demonstration and application screenshots
+
+The repository contains our project source code, setup instructions, report, presentation and screenshots. The original slide states **December 3, 2026 at 6:00 PM**; that date is in the past, so verify any revised instructions directly with the course staff.
+
+### Real application screenshots
+
+These **15 images are real captures of the local StudyFlow AI application** from the fictional demonstration workspace. They are stored in [`docs/cmpe256/screenshots/`](docs/cmpe256/screenshots/) in this package. Some screen areas are shown in separate captures because the page scrolls.
+
+
+#### Dashboard
+
+**Dashboard1.PNG** - Attention Needed list at the top of the Dashboard. The overdue entries are historical fictional demo tasks.
+
+![Dashboard screen - Dashboard1.PNG](docs/cmpe256/screenshots/Dashboard1.PNG)
+
+**Dashboard2.PNG** - Dashboard KPIs, quiz trend, learning resources and quick study recommendations. Recommended resource cards include feedback actions.
+
+![Dashboard screen - Dashboard2.PNG](docs/cmpe256/screenshots/Dashboard2.PNG)
+
+**Dashboard3.PNG** - Dashboard lower panels showing saved student activity and quick navigation actions.
+
+![Dashboard screen - Dashboard3.PNG](docs/cmpe256/screenshots/Dashboard3.PNG)
+
+
+#### My Subjects
+
+**MySubjects.PNG** - Subject syllabus, topic roadmap and document coverage donut. 100% coverage refers to mapped study materials, not topic mastery.
+
+![My Subjects screen - MySubjects.PNG](docs/cmpe256/screenshots/MySubjects.PNG)
+
+**MySubjects2.PNG** - Upload controls, saved document with version actions, and linked assignments.
+
+![My Subjects screen - MySubjects2.PNG](docs/cmpe256/screenshots/MySubjects2.PNG)
+
+
+#### Smart Quiz
+
+**SmartQuiz.PNG** - Practice and mock quiz setup with topic choices and saved quiz results. The pictured results belong to the fictional workspace.
+
+![Smart Quiz screen - SmartQuiz.PNG](docs/cmpe256/screenshots/SmartQuiz.PNG)
+
+
+#### Learning Journey
+
+**LearningJourney1.PNG** - Saved learner signals, a content-based learning gap, a recommended resource, a suggested study action and subsequent activity summary.
+
+![Learning Journey screen - LearningJourney1.PNG](docs/cmpe256/screenshots/LearningJourney1.PNG)
+
+**LearningJourney2.PNG** - Historical quiz attempt trend and per-topic accuracy. These descriptive measures do not prove a resource improved learning.
+
+![Learning Journey screen - LearningJourney2.PNG](docs/cmpe256/screenshots/LearningJourney2.PNG)
+
+**LearningJourney3.PNG** - Topic roadmap, practice actions, planned study time and a visual topic trend.
+
+![Learning Journey screen - LearningJourney3.PNG](docs/cmpe256/screenshots/LearningJourney3.PNG)
+
+
+#### Study Planner
+
+**StudyPlanner1.PNG** - Today's plan, prioritized tasks, timer and manual time entry.
+
+![Study Planner screen - StudyPlanner1.PNG](docs/cmpe256/screenshots/StudyPlanner1.PNG)
+
+**StudyPlanner2.PNG** - Study calendar, historical time analytics, study insights and weekly availability controls.
+
+![Study Planner screen - StudyPlanner2.PNG](docs/cmpe256/screenshots/StudyPlanner2.PNG)
+
+
+#### Ask StudyFlow
+
+**AskStudyFlow.PNG** - Owner-scoped lecture excerpts with section citation and the selected source material. This image does not itself prove a separate Open File result.
+
+![Ask StudyFlow screen - AskStudyFlow.PNG](docs/cmpe256/screenshots/AskStudyFlow.PNG)
+
+
+#### Algorithm Lab
+
+**AlgorithmLab.PNG** - Model Experiments showing TF-IDF on synthetic study resources and its reported scores, not a live learner performance estimate.
+
+![Algorithm Lab screen - AlgorithmLab.PNG](docs/cmpe256/screenshots/AlgorithmLab.PNG)
+
+**AlgorithmLab2.PNG** - Interactive Lab TF-IDF experiment with Coursera course metadata and adjustable parameters; the execution indicator is visible.
+
+![Algorithm Lab screen - AlgorithmLab2.PNG](docs/cmpe256/screenshots/AlgorithmLab2.PNG)
+
+**AlgorithmLab3.PNG** - Learn & Practice panel with algorithm choices, a support-versus-confidence question and a link to Smart Quiz.
+
+![Algorithm Lab screen - AlgorithmLab3.PNG](docs/cmpe256/screenshots/AlgorithmLab3.PNG)
+
+
+**Screenshot interpretation note:** The Dashboard and Learning Journey screenshots show a content-based filtering learning gap in this particular fictional account state. The earlier prepared demonstration script also describes a different Collaborative Filtering learning-gap scenario. The screenshots should be described as actually captured, not relabeled to match that script.
+
+**Algorithm Lab interpretation note:** The supplied experiment screenshots show TF-IDF model, interactive TF-IDF, and Learn & Practice. They do **not** prove that a live Hybrid or SVD experiment was run. The offline Hybrid HitRate@5 benchmark is separate evidence.
+
+
+### Team contribution
+
+All members of EliteSquad worked together on the project design, implementation, experiments, testing and documentation.
+
+## 16. Team and acknowledgments
+
+**EliteSquad**
+
+- Praneeth Kalangi
+- Andrew Byi
+- Navya Illa
+- Arti Ramesh Nalawade
+
+**Course:** CMPE 256 - Recommender Systems.
+**Instructor:** Professor Chandrasekar Vuppalapati.  
+**Project:** StudyFlow AI - An Explainable Hybrid Recommender System for Personalized Learning.
