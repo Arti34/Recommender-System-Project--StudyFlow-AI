@@ -48,7 +48,6 @@ The browser sends requests to the Python API. The backend stores the student's a
 - [Sequence diagram](docs/cmpe255/figures/sequence_diagram.png) - shows the order of actions when a student runs an experiment.
 - [Conceptual class diagram](docs/cmpe255/figures/class_diagram.png) - describes the main application entities and their relationships.
 - [Full Data Mining project report](docs/cmpe255/EliteSquad_CMPE255_Data_Mining_Final_Project_Report.docx) - explains all four diagrams in detail.
-- [Print-ready PDF project report](docs/cmpe255/EliteSquad_CMPE255_Data_Mining_Final_Project_Report.pdf) - the same report with all real screenshots embedded.
 
 **Technology stack**
 - Frontend - React 19, Vite 7, JavaScript, CSS and SVG visualizations.
