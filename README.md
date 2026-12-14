@@ -6,7 +6,7 @@
 **Semester:** Fall 2026  
 **Group:** EliteSquad
 
-**Recorded project demonstration:** [Watch the StudyFlow AI CMPE 255 video](https://youtu.be/WgaMGrNItvw)  
+**Recorded project demonstration, Youtube video link:** https://youtu.be/WgaMGrNItvw 
 **Demo location:** Local Windows application.
 
 **Group members**
