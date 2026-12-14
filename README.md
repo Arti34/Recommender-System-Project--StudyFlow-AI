@@ -25,8 +25,8 @@ StudyFlow AI is a local, desktop-oriented learning application that brings toget
 
 ### Project documents
 
-- [Final report (Word)](docs/cmpe256/EliteSquad_StudyFlow_AI_CMPE256_Rubric_Aligned_Final_Report.docx)
-- [Final presentation deck](docs/cmpe256/EliteSquad_StudyFlow_Simplified_Slides_6_7.pptx)
+- [Final report (Word)](docs/Project Report/EliteSquad_StudyFlow_AI_CMPE256_Rubric_Aligned_Final_Report.docx)
+- [Final presentation deck](docs/ppt/EliteSquad_StudyFlow_AI_Slides.pptx)
 - [High-level architecture image](docs/cmpe256/StudyFlow_AI_CMPE256_Recommender_Architecture.png)
 
 
